@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok跨境直邮定价表</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 授权弹窗 -->
+<div id="auth-overlay" class="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-title">🔐 访问验证 Access Verification</div>
+    <div class="auth-sub">请输入授权密钥 / Please enter access key</div>
+    <input id="auth-input" type="password" class="auth-input" placeholder="授权密钥 Access Key">
+    <button id="auth-btn" class="auth-btn">进入 / Submit</button>
+    <div id="auth-error" class="auth-error"></div>
+  </div>
+</div>
+
+<!-- 顶部导航 -->
+<nav class="navbar">
+  <div class="navbar-left">
+    <div class="logo">📦 TIKTOK跨境直邮定价表</div>
+  </div>
+  <div class="navbar-right nav-links">
+    <a href="#home">首页</a>
+    <a href="#pricing">定价表 Pricing</a>
+    <a href="#exchange">汇率说明 Exchange Info</a>
+  </div>
+</nav>
+
+<!-- 汇率条 -->
+<div class="ratebar">
+  <span id="liveRates">正在获取实时汇率…</span>
+</div>
+
+<!-- 头部介绍 -->
+<section id="home" class="header-section">
+  <h1 class="main-title">TIKTOK跨境直邮定价表</h1>
+  <p class="subtitle">
+    一键计算售价 / 一键反推利润 · 多币种（GBP / EUR / JPY） · 实时汇率自动更新<br>
+    支持平台佣金、退货率/货损、广告成本<br>
+    Auto pricing & reverse profit calculator · Commission / Returns / Ads cost aware · Live FX
+  </p>
+</section>
+
+<!-- 定价计算主面板 -->
+<section id="pricing" class="panel-card">
+
+  <!-- 国家与切换按钮行 -->
+  <div class="top-row">
+    <div class="field-group">
+      <label>站点 / Site</label>
+      <select id="country" class="input-field">
+        <option value="GBP">英国 UK (GBP)</option>
+        <option value="EUR">欧盟 EU (EUR)</option>
+        <option value="JPY">日本 JP (JPY)</option>
+      </select>
+    </div>
+
+    <div class="mode-toggle">
+      <button id="forwardBtn" class="toggle-btn active">📈 正向定价计算<br><span>成本→售价 (Forward Pricing)</span></button>
+      <button id="reverseBtn" class="toggle-btn">🔄 反推利润计算<br><span>售价→利润 (Reverse Profit)</span></button>
+    </div>
+  </div>
+
+  <!-- 正向定价计算区域 -->
+  <div id="forwardPanel" class="calc-panel fade-panel show">
+    <div class="field-row">
+      <div class="field-group">
+        <label>产品成本 (人民币) <br><span class="sub-label">Product Cost (CNY)</span></label>
+        <input type="number" id="cost_forward" class="input-field" value="100">
+      </div>
+      <div class="field-group">
+        <label>重量 kg <br><span class="sub-label">Weight (kg)</span></label>
+        <input type="number" id="weight_forward" class="input-field" value="1">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>模式 / Mode</label>
+        <select id="price_mode_forward" class="input-field">
+          <option value="margin">利润率模式 (Profit Margin %)</option>
+          <option value="fixed">固定利润模式 (Fixed Profit ¥)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>利润率 % <br><span class="sub-label">Target Profit Margin (%)</span></label>
+        <input type="number" id="margin_forward" class="input-field" value="30">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>固定利润 (人民币) <br><span class="sub-label">Fixed Profit (CNY)</span></label>
+        <input type="number" id="profit_forward" class="input-field" value="0">
+      </div>
+      <div class="field-group">
+        <label>广告成本 (人民币) <br><span class="sub-label">Ad Cost per Order (CNY)</span></label>
+        <input type="number" id="adcost_forward" class="input-field" value="0">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>平台佣金 % <br><span class="sub-label">Platform Commission (%)</span></label>
+        <input type="number" id="commission_forward" class="input-field" value="8">
+      </div>
+      <div class="field-group">
+        <label>退货率 / 货损 % <br><span class="sub-label">Return & Damage Rate (%)</span></label>
+        <input type="number" id="return_forward" class="input-field" value="2">
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-line">
+        <div class="result-label">建议售价（站点货币）<br><span class="sub-label">Suggested Price (Local Currency)</span></div>
+        <div class="result-value" id="priceLocal_forward">--</div>
+      </div>
+      <div class="result-line sub">
+        <div class="result-label">≈ 人民币参考价<br><span class="sub-label">≈ RMB Reference</span></div>
+        <div class="result-value sub" id="priceRMB_forward">--</div>
+      </div>
+    </div>
+  
+    <div class="shipping-card" id="shipping_forward">
+      <!-- 运费明细（正向）将自动生成 -->
+    </div>
+</div>
+
+  <!-- 反推利润计算区域 -->
+  <div id="reversePanel" class="calc-panel fade-panel">
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>站点售价（站点货币）<br><span class="sub-label">Selling Price (Local)</span></label>
+        <input type="number" id="sell_reverse" class="input-field" value="20">
+      </div>
+      <div class="field-group">
+        <label>重量 kg <br><span class="sub-label">Weight (kg)</span></label>
+        <input type="number" id="weight_reverse" class="input-field" value="1">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>产品成本 (人民币)<br><span class="sub-label">Product Cost (CNY)</span></label>
+        <input type="number" id="cost_reverse" class="input-field" value="100">
+      </div>
+      <div class="field-group">
+        <label>广告成本 (人民币) <br><span class="sub-label">Ad Cost per Order (CNY)</span></label>
+        <input type="number" id="adcost_reverse" class="input-field" value="0">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>平台佣金 % <br><span class="sub-label">Platform Commission (%)</span></label>
+        <input type="number" id="commission_reverse" class="input-field" value="8">
+      </div>
+      <div class="field-group">
+        <label>退货率 / 货损 % <br><span class="sub-label">Return & Damage Rate (%)</span></label>
+        <input type="number" id="return_reverse" class="input-field" value="2">
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-line">
+        <div class="result-label">净利润 (人民币)<br><span class="sub-label">Net Profit (CNY)</span></div>
+        <div class="result-value" id="profitAmount_reverse">--</div>
+      </div>
+      <div class="result-line">
+        <div class="result-label">净利润率 %<br><span class="sub-label">Net Profit Margin (%)</span></div>
+        <div class="result-value" id="profitRate_reverse">--</div>
+      </div>
+    </div>
+
+  
+    <div class="shipping-card" id="shipping_reverse">
+      <!-- 运费明细（反推）将自动生成 -->
+    </div>
+</div>
+
+</section>
+
+<!-- 底部信息 -->
+<section id="exchange" class="footer-info">
+  <div class="footer-inner">
+    <div class="footer-line">© 2025 跨境大猫 / EBEATLES</div>
+    <div class="footer-line dim">汇率来源：欧洲央行（European Central Bank） · 每次打开页面自动更新</div>
+  </div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
